@@ -47,7 +47,12 @@ runs:
           else
             API_INSTANCE="${scheme}://api.${host}"
           fi
-          curl -s -L --output image.tar "$API_INSTANCE/downloads/sensors/aispm_inventory_scanner/1.0.0" -H "Authorization: ApiKey $SWITCH_TRUST_TOKEN"
+          if ! curl -sS -L --fail-with-body --output image.tar "$API_INSTANCE/downloads/sensors/aispm_inventory_scanner/1.0.0" -H "Authorization: ApiKey $SWITCH_TRUST_TOKEN"; then
+            echo "::error::Failed to download the scanner image from $API_INSTANCE. Response (first 500 bytes):"
+            head -c 500 image.tar 2>/dev/null
+            echo
+            exit 1
+          fi
         shell: bash
 
       # Load image into the local docker cache
